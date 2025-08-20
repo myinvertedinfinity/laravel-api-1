@@ -72,7 +72,7 @@ migrate:
     - adn-shell-stage-runner
 
 stop:
-  stage: review
+  stage: deploy
   variables:
     GIT_STRATEGY: none
   environment:
