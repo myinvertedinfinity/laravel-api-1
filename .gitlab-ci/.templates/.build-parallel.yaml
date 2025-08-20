@@ -11,13 +11,13 @@
   parallel:
     matrix:
       - SERVICE: nginx
-        DOCKERFILE_PATH: "docker/nginx/Dockerfile"
+        DOCKERFILE_PATH: "${CI_PROJECT_DIR}/docker/nginx/Dockerfile"
       - SERVICE: mariadb
-        DOCKERFILE_PATH: "docker/mariadb/Dockerfile"
+        DOCKERFILE_PATH: "${CI_PROJECT_DIR}/docker/mariadb/Dockerfile"
       - SERVICE: redis
-        DOCKERFILE_PATH: "docker/redis/Dockerfile"
+        DOCKERFILE_PATH: "${CI_PROJECT_DIR}/docker/redis/Dockerfile"
       - SERVICE: php-fpm
-        DOCKERFILE_PATH: "docker/php-fpm/Dockerfile"
+        DOCKERFILE_PATH: "${CI_PROJECT_DIR}/docker/php-fpm/Dockerfile"
   script:
     - /kaniko/executor
       --context "${CI_PROJECT_DIR}/${SERVICE}"
