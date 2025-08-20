@@ -36,7 +36,6 @@ build:
 deploy:
   extends:
     - .deploy-template
-    - .condition-rule-review-auto
   tags:
     - adn-shell-stage-runner
 
