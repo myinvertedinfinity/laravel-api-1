@@ -13,7 +13,7 @@
     - docker:dind
   script:
     - echo "Запуск Docker Compose..."
-    - docker compose -f ./docker/docker-compose-develop.yml --project-name ${PROJECT_PREFIX_DOCKER}_${CI_COMMIT_REF_SLUG} up -d
+    - docker compose -f ./docker/docker-compose-review.yml --project-name ${PROJECT_PREFIX_DOCKER}_${CI_COMMIT_REF_SLUG} up -d
 
     # Ожидание готовности MySQL
     - echo "Ожидание готовности MySQL..."
