@@ -34,8 +34,7 @@ services:
       - MYSQL_DATABASE=demo
       - MYSQL_USER=demo
       - MYSQL_PASSWORD=demo
-    volumes:
-      - ./mariadb/my.cnf:/etc/mysql/my.cnf
+#    volumes:
       #- /var/www/tmp-new/${PROJECT_PREFIX}/${CI_COMMIT_REF_SLUG}/db-data:/var/lib/mysql
     networks:
       - internal
