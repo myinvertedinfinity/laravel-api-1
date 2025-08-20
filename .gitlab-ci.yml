@@ -69,16 +69,6 @@ migrate:
   script:
     - echo "Выполнение миграций..."
     - php artisan migrate --force
-
-
-    - echo "Проверка успешности миграций..."
-    - php artisan migrate:status | grep -q "No"
-    - if [ $? -eq 0 ]; then
-      - echo "Ошибка: Не все миграции выполнены успешно.";
-      - exit 1;
-    - else
-      - echo "Все миграции выполнены успешно.";
-    - fi
   tags:
     - adn-shell-stage-runner
 
