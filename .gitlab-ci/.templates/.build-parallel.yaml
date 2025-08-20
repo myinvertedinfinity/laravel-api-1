@@ -18,6 +18,8 @@
         DOCKERFILE_PATH: "docker/redis/Dockerfile"
       - SERVICE: php-fpm
         DOCKERFILE_PATH: "docker/php-fpm/Dockerfile"
+  before_script:
+    - ls -la ${CI_PROJECT_DIR}/redis
   script:
     - /kaniko/executor
       --context "${CI_PROJECT_DIR}"
