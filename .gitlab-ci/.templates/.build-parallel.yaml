@@ -20,6 +20,6 @@
         DOCKERFILE_PATH: "${CI_PROJECT_DIR}/docker/php-fpm/Dockerfile"
   script:
     - /kaniko/executor
-      --context "${CI_PROJECT_DIR}/${SERVICE}"
+      --context "${CI_PROJECT_DIR}"
       --dockerfile "${CI_PROJECT_DIR}/${DOCKERFILE_PATH}"
       --destination "${DOCKER_REGISTRY}/${PROJECT_NAME}/${SERVICE}:${DOCKER_IMAGE_TAG}"
