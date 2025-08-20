@@ -1,0 +1,64 @@
+.condition-rule-develop-manual:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "develop"
+        && $CI_PIPELINE_SOURCE != "web"'
+      when: manual
+
+
+.condition-rule-develop-auto:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "develop"
+        && $CI_PIPELINE_SOURCE != "web"'
+
+.condition-rule-develop-pre-merge:
+  rules:
+    - if: '$CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"'
+
+
+.condition-rule-develop-onsuccess:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "develop"
+        && $CI_PIPELINE_SOURCE != "web"'
+      when: on_success
+
+
+
+.condition-rule-master-auto:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master"
+        && $CI_PIPELINE_SOURCE != "web"'
+.condition-rule-master-manual:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master"
+        && $CI_PIPELINE_SOURCE != "web"'
+      when: manual
+
+
+.condition-rule-branch-review-manual:
+  rules:
+    - if: '$CI_COMMIT_BRANCH != "develop"
+        && $CI_COMMIT_BRANCH != "master"'
+      when: manual
+
+.condition-rule-branch-review-auto:
+  rules:
+    - if: '$CI_COMMIT_BRANCH != "master"'
+
+.condition-rule-branch-review-onsuccess:
+  rules:
+    - if: '$CI_COMMIT_BRANCH != "develop"
+        && $CI_COMMIT_BRANCH != "master"'
+      when: on_success
+
+.condition-rule-branch-review-cleanup-manual:
+  rules:
+    - if: '$CI_COMMIT_BRANCH != "develop"
+        && $CI_COMMIT_BRANCH != "master"'
+      when: manual
+    - if: '$CI_COMMIT_BRANCH == "develop"
+        && $CI_PIPELINE_SOURCE == "web"'
+      when: manual
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"
+            && $CI_COMMIT_BRANCH == "develop"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"
+            && $CI_COMMIT_BRANCH == "master"'

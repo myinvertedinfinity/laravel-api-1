@@ -1,0 +1,131 @@
+x-logging: &logging
+  driver: "json-file"
+  options:
+    max-size: "1m"
+    max-file: "1"
+
+x-app: &app-tpl
+  restart: on-failure
+  volumes: &vols
+    - /var/www/tmp-new/${PROJECT_PREFIX}/${CI_COMMIT_REF_SLUG}/storage:/app/storage
+    - .env.review:/app/.env:ro
+  networks:
+    - internal
+  labels:
+    - traefik.enable=false
+  depends_on:
+    - mariadb
+    - redis
+
+#  logging: *logging
+
+services:
+  # использовать подготовленный образ БД
+  mariadb:
+    container_name: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_mariadb
+    image: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_mariadb:latest
+    build:
+      context: .
+      dockerfile: mariadb/Dockerfile
+    restart: on-failure
+    environment:
+      - TASK_SLOT=1
+      - MYSQL_ROOT_PASSWORD=root
+      - MYSQL_DATABASE=demo
+      - MYSQL_USER=demo
+      - MYSQL_PASSWORD=demo
+    volumes:
+      - ./mariadb/my.cnf:/etc/mysql/my.cnf
+      #- /var/www/tmp-new/${PROJECT_PREFIX}/${CI_COMMIT_REF_SLUG}/db-data:/var/lib/mysql
+    networks:
+      - internal
+    labels:
+      - traefik.enable=false
+
+  redis:
+    container_name: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_redis
+    image: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_redis:latest
+    build:
+      context: .
+      dockerfile: redis/Dockerfile
+    restart: on-failure
+    networks:
+      - internal
+    labels:
+      - traefik.enable=false
+
+  app:
+    container_name: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_app
+    image: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_app:latest
+    <<: *app-tpl
+    build:
+      context: .
+      dockerfile: php-fpm/Dockerfile
+      target: production
+      args:
+        - ENV=review
+    environment:
+      - APP_URL=https://${CI_COMMIT_REF_SLUG}.${REVIEW_HOST}
+    command: ["./docker/wait-for-it.sh", "mariadb:3306", "--", "php-fpm"]
+
+  cron:
+    container_name: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_cron
+    image: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_app:latest
+    <<: *app-tpl
+    build:
+      context: .
+      dockerfile: php-fpm/Dockerfile
+      target: production
+      args:
+        - ENV=review
+    depends_on:
+      - app
+    command: ["./docker/wait-for-it.sh", "mariadb:3306", "--", "php", "artisan", "schedule:run"]
+    environment:
+      - APP_URL=https://${CI_COMMIT_REF_SLUG}.${REVIEW_HOST}
+    restart: always
+
+  queue_default:
+    container_name: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_queue_default
+    image: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_app:latest
+    <<: *app-tpl
+    build:
+      context: .
+      dockerfile: php-fpm/Dockerfile
+      target: production
+      args:
+        - ENV=review
+    environment:
+      - APP_URL=https://${CI_COMMIT_REF_SLUG}.${REVIEW_HOST}
+    depends_on:
+      - app
+    command: ["./docker/wait-for-it.sh", "mariadb:3306", "--", "php", "artisan", "queue:work", "--daemon", "--queue=default", "--delay=0", "--memory=512", "--sleep=3", "--tries=1", "--timeout=7150"]
+
+  nginx:
+    container_name: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_nginx
+    image: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_nginx:latest
+    build:
+      context: .
+      dockerfile: nginx/Dockerfile
+    restart: on-failure
+    environment:
+      - APP_URL=https://${CI_COMMIT_REF_SLUG}.${REVIEW_HOST}
+    volumes: *vols
+    networks:
+      - internal
+      - traefik-network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_nginx.rule=Host(`${CI_COMMIT_REF_SLUG}.${REVIEW_HOST}`)"
+      - "traefik.http.routers.${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_nginx.entrypoints=websecure"
+      - "traefik.http.routers.${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_nginx.tls.certresolver=myresolver"
+      - "traefik.docker.network=traefik-network"
+    depends_on:
+      - app
+
+networks:
+  internal:
+  review:
+    external: true
+  traefik-network:
+    external: true

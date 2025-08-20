@@ -1,0 +1,33 @@
+.deploy-template:
+  stage: deploy
+  before_script:
+    - mkdir -p ~/.docker
+    - echo "{\"auths\":{\"${SELECTEL_REGISTRY}\":{\"auth\":\"$(echo -n "${SELECTEL_REGISTRY_USER}:${SELECTEL_REGISTRY_KEY}" | base64 | tr -d '\n' )\"}}}" > ~/.docker/config.json
+    - rsync -rltv ./storage /var/www/tmp-new/${PROJECT_PREFIX}/${CI_COMMIT_REF_SLUG}/
+    - chmod 775 /var/www/tmp-new/${PROJECT_PREFIX}/${CI_COMMIT_REF_SLUG}/storage
+  environment:
+    name: review/${CI_COMMIT_REF_SLUG}
+    url: https://${CI_COMMIT_REF_SLUG}.${REVIEW_HOST}
+  image: docker:latest
+  services:
+    - docker:dind
+  script:
+    - echo "Запуск Docker Compose..."
+    - docker compose -f ./docker/docker-compose-develop.yml --project-name ${PROJECT_PREFIX_DOCKER}_${CI_COMMIT_REF_SLUG} up -d
+
+    # Ожидание готовности MySQL
+    - echo "Ожидание готовности MySQL..."
+    - docker-compose exec -T mysql bash -c "while ! mysqladmin ping -h localhost -u root -p${MYSQL_ROOT_PASSWORD} --silent; do sleep 2; done"
+
+    # Ожидание готовности Redis
+    - echo "Ожидание готовности Redis..."
+    - docker-compose exec -T redis bash -c "while ! redis-cli ping | grep PONG; do sleep 2; done"
+
+    # Ожидание готовности PHP-FPM
+    - echo "Ожидание готовности PHP-FPM..."
+    - docker-compose exec -T php-fpm bash -c "while ! curl -s http://localhost:9000/ping | grep pong; do sleep 2; done"
+
+    # Ожидание готовности Nginx
+    - echo "Ожидание готовности Nginx..."
+    - docker-compose exec -T nginx bash -c "while ! curl -s http://localhost:80 | grep 'Welcome to Laravel'; do sleep 2; done"
+

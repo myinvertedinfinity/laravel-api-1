@@ -1,0 +1,105 @@
+include:
+#  - local: "/.gitlab-ci/.templates/.build.yaml"
+  - local: "/.gitlab-ci/.templates/.build-parallel.yaml"
+  - local: "/.gitlab-ci/.templates/.deploy.yaml"
+  - local: "/.gitlab-ci/.templates/.condition.yaml"
+
+stages:
+  - build
+  - deploy
+  - composer_install
+  - migrate
+  - stop
+
+variables:
+  PROJECT_PREFIX: laravel1
+  PROJECT_PREFIX_DOCKER: laravel1
+  REVIEW_HOST: laravel1.ak.orog.ru
+  IMAGE: ${SELECTEL_REGISTRY}/${SELECTEL_REGISTRY_ID}/${CI_PROJECT_PATH}/${CI_COMMIT_REF_SLUG}
+  IMAGE_TAG: ${SELECTEL_REGISTRY}/${SELECTEL_REGISTRY_ID}/${CI_PROJECT_PATH}/${CI_COMMIT_REF_SLUG}:${CI_COMMIT_SHORT_SHA}
+  CACHE_TAG: ${SELECTEL_REGISTRY}/${SELECTEL_REGISTRY_ID}/${CI_PROJECT_PATH}/cache
+  APP_HOST: ${CI_COMMIT_REF_SLUG}.${REVIEW_HOST}
+  APP_URL: https://${CI_COMMIT_REF_SLUG}.${REVIEW_HOST}
+  APP_ENV: review-${CI_COMMIT_REF_SLUG}
+  USER_UID: ${UID}
+
+build:
+  extends:
+    - .build-template
+    - .before-script-kaniko-registry-auth
+    - .condition-rule-branch-review-auto
+  tags:
+    - adn-docker-stage-runner
+
+
+# Развертывание Docker Compose
+deploy:
+  extends:
+    - .deploy-template
+    - .condition-rule-review-auto
+  tags:
+    - adn-shell-stage-runner
+
+
+# Установка зависимостей Composer
+composer_install:
+  stage: composer_install
+  image: "${DOCKER_REGISTRY}/${PROJECT_NAME}/php-fpm:${DOCKER_IMAGE_TAG}"
+  needs:
+    - "deploy"
+  cache:
+    key: "composer-vendor"
+    paths:
+      - vendor/
+  script:
+    - echo "Проверка актуальности composer.lock..."
+    - composer validate --no-check-all --strict
+
+    - echo "Установка зависимостей Composer..."
+    - composer install --no-interaction --prefer-dist --optimize-autoloader
+  tags:
+    - adn-shell-stage-runner
+
+# Выполнение миграций
+migrate:
+  stage: migrate
+  image: "${DOCKER_REGISTRY}/${PROJECT_NAME}/php-fpm:${DOCKER_IMAGE_TAG}"
+  needs:
+    - "deploy"
+  script:
+    - echo "Выполнение миграций..."
+    - php artisan migrate --force
+
+
+    - echo "Проверка успешности миграций..."
+    - php artisan migrate:status | grep -q "No"
+    - if [ $? -eq 0 ]; then
+      - echo "Ошибка: Не все миграции выполнены успешно.";
+      - exit 1;
+    - else
+      - echo "Все миграции выполнены успешно.";
+    - fi
+  tags:
+    - adn-shell-stage-runner
+
+stop:
+  stage: review
+  variables:
+    GIT_STRATEGY: none
+  environment:
+    name: review/${CI_COMMIT_REF_SLUG}
+    action: stop
+  script:
+    - sh ./docker/clear_containers.sh ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}
+#    - docker images --filter "dangling=true" -q | xargs -r docker rmi
+    - docker images --filter "reference=${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_*" -q | xargs -r docker rmi
+    - docker network ls --filter "name=${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_*" -q | xargs -r docker network rm
+    - rm -rf /var/www/tmp-new/${PROJECT_PREFIX}/${CI_COMMIT_REF_SLUG}/storage
+
+    - echo "Удаление директории db-data..."
+    - rm -rf /var/www/tmp-new/${PROJECT_PREFIX}/${CI_COMMIT_REF_SLUG}/db-data || true
+    - docker builder prune -f
+  extends:
+    - .condition-rule-branch-review-cleanup-manual
+  tags:
+    - adn-shell-stage-runner
