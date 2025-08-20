@@ -123,8 +123,8 @@ services:
       - "traefik.http.routers.${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_nginx.entrypoints=websecure"
       - "traefik.http.routers.${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_nginx.tls.certresolver=myresolver"
       - "traefik.docker.network=traefik-network"
-    depends_on:
-      - app
+#    depends_on:
+#      - app
 
 networks:
   internal:
