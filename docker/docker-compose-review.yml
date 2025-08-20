@@ -47,6 +47,8 @@ services:
     build:
       context: .
       dockerfile: redis/Dockerfile
+      args:
+        - CI_PROJECT_DIR=${CI_PROJECT_DIR}
     restart: on-failure
     networks:
       - internal
