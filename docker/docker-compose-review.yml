@@ -25,7 +25,7 @@ services:
     container_name: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_mariadb
     image: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_mariadb:latest
     build:
-      context: .
+      context: ../
       dockerfile: docker/mariadb/Dockerfile
       args:
         - CI_PROJECT_DIR=${CI_PROJECT_DIR}
