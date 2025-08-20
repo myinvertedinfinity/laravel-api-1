@@ -5,7 +5,7 @@
     - echo "{\"auths\":{\"${SELECTEL_REGISTRY}\":{\"auth\":\"$(echo -n "${SELECTEL_REGISTRY_USER}:${SELECTEL_REGISTRY_KEY}" | base64 | tr -d '\n' )\"}}}" > ~/.docker/config.json
     - rsync -rltv ./storage /var/www/tmp-new/${PROJECT_PREFIX}/${CI_COMMIT_REF_SLUG}/
     - chmod 775 /var/www/tmp-new/${PROJECT_PREFIX}/${CI_COMMIT_REF_SLUG}/storage
-    - ls -la ${CI_PROJECT_DIR}/docker/mariadb/my.cnf
+    - ls -la ${CI_PROJECT_DIR}
   environment:
     name: review/${CI_COMMIT_REF_SLUG}
     url: https://${CI_COMMIT_REF_SLUG}.${REVIEW_HOST}
