@@ -22,4 +22,4 @@
     - /kaniko/executor
       --context "${CI_PROJECT_DIR}"
       --dockerfile "docker/${SERVICE}/Dockerfile"
-      --destination "${SELECTEL_REGISTRY}/${PROJECT_NAME}/${SERVICE}:${DOCKER_IMAGE_TAG}"
+      --destination "${IMAGE_TAG}"
