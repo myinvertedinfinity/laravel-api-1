@@ -27,8 +27,6 @@ services:
     build:
       context: ../
       dockerfile: docker/mariadb/Dockerfile
-      args:
-        - CI_PROJECT_DIR=${CI_PROJECT_DIR}
     restart: on-failure
     environment:
       - TASK_SLOT=1
@@ -49,60 +47,58 @@ services:
     build:
       context: ../
       dockerfile: docker/redis/Dockerfile
-      args:
-        - CI_PROJECT_DIR=${CI_PROJECT_DIR}
     restart: on-failure
     networks:
       - internal
     labels:
       - traefik.enable=false
 
-#  app:
-#    container_name: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_app
-#    image: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_app:latest
-#    <<: *app-tpl
-#    build:
-#      context: .
-#      dockerfile: php-fpm/Dockerfile
-#      target: production
-#      args:
-#        - ENV=review
-#    environment:
-#      - APP_URL=https://${CI_COMMIT_REF_SLUG}.${REVIEW_HOST}
-#    command: ["./docker/wait-for-it.sh", "mariadb:3306", "--", "php-fpm"]
-#
-#  cron:
-#    container_name: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_cron
-#    image: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_app:latest
-#    <<: *app-tpl
-#    build:
-#      context: .
-#      dockerfile: php-fpm/Dockerfile
-#      target: production
-#      args:
-#        - ENV=review
-#    depends_on:
-#      - app
-#    command: ["./docker/wait-for-it.sh", "mariadb:3306", "--", "php", "artisan", "schedule:run"]
-#    environment:
-#      - APP_URL=https://${CI_COMMIT_REF_SLUG}.${REVIEW_HOST}
-#    restart: always
-#
-#  queue_default:
-#    container_name: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_queue_default
-#    image: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_app:latest
-#    <<: *app-tpl
-#    build:
-#      context: .
-#      dockerfile: php-fpm/Dockerfile
-#      target: production
-#      args:
-#        - ENV=review
-#    environment:
-#      - APP_URL=https://${CI_COMMIT_REF_SLUG}.${REVIEW_HOST}
-#    depends_on:
-#      - app
-#    command: ["./docker/wait-for-it.sh", "mariadb:3306", "--", "php", "artisan", "queue:work", "--daemon", "--queue=default", "--delay=0", "--memory=512", "--sleep=3", "--tries=1", "--timeout=7150"]
+  app:
+    container_name: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_app
+    image: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_app:latest
+    <<: *app-tpl
+    build:
+      context: ../
+      dockerfile: docker/php-fpm/Dockerfile
+      target: production
+      args:
+        - ENV=review
+    environment:
+      - APP_URL=https://${CI_COMMIT_REF_SLUG}.${REVIEW_HOST}
+    command: ["./docker/wait-for-it.sh", "mariadb:3306", "--", "php-fpm"]
+
+  cron:
+    container_name: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_cron
+    image: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_app:latest
+    <<: *app-tpl
+    build:
+      context: ../
+      dockerfile: docker/php-fpm/Dockerfile
+      target: production
+      args:
+        - ENV=review
+    depends_on:
+      - app
+    command: ["./docker/wait-for-it.sh", "mariadb:3306", "--", "php", "artisan", "schedule:run"]
+    environment:
+      - APP_URL=https://${CI_COMMIT_REF_SLUG}.${REVIEW_HOST}
+    restart: always
+
+  queue_default:
+    container_name: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_queue_default
+    image: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_app:latest
+    <<: *app-tpl
+    build:
+      context: ../
+      dockerfile: docker/php-fpm/Dockerfile
+      target: production
+      args:
+        - ENV=review
+    environment:
+      - APP_URL=https://${CI_COMMIT_REF_SLUG}.${REVIEW_HOST}
+    depends_on:
+      - app
+    command: ["./docker/wait-for-it.sh", "mariadb:3306", "--", "php", "artisan", "queue:work", "--daemon", "--queue=default", "--delay=0", "--memory=512", "--sleep=3", "--tries=1", "--timeout=7150"]
 
   nginx:
     container_name: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_nginx
@@ -123,8 +119,8 @@ services:
       - "traefik.http.routers.${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_nginx.entrypoints=websecure"
       - "traefik.http.routers.${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_nginx.tls.certresolver=myresolver"
       - "traefik.docker.network=traefik-network"
-#    depends_on:
-#      - app
+    depends_on:
+      - app
 
 networks:
   internal:
