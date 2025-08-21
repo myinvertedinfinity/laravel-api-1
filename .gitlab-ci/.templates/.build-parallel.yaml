@@ -29,5 +29,5 @@
   script:
     - /kaniko/executor
       --context "${CI_PROJECT_DIR}"
-      --dockerfile "docker/${SERVICE}/Dockerfile"
+      --dockerfile "docker/Dockerfile"
       --destination "${IMAGE_TAG}"
