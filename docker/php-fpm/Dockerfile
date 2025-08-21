@@ -118,16 +118,19 @@ WORKDIR /app
 # Ensure correct permissions
 RUN chown -R www-data:www-data /app
 
+COPY ./docker/wait-for-it.sh /usr/local/bin/wait-for-it.sh
+RUN chmod +x /usr/local/bin/wait-for-it.sh
+
 # Switch to the non-privileged user to run the application
 USER www-data
 
 # Change the default command to run the entrypoint script
-#ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 
 ## Expose port 9000 and start php-fpm server
 #EXPOSE 9000
 #CMD ["php-fpm"]
 
-COPY --chmod=+x ./docker/wait-for-it.sh /usr/local/bin/wait-for-it.sh
-ENTRYPOINT ["wait-for-it.sh", "mariadb:3306", "--"]
-CMD ["php-fpm"]
+
+#ENTRYPOINT ["wait-for-it.sh", "mariadb:3306", "--"]
+#CMD ["php-fpm"]
