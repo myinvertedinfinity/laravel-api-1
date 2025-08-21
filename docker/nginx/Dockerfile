@@ -1,7 +1,5 @@
 FROM nginx:alpine
 
-COPY --from=app /app /app
-
 # Copy custom Nginx configuration
 # -----------------------------------------------------------
 # Replace the default Nginx configuration with our custom one
