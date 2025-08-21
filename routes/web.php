@@ -3,5 +3,7 @@
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    return new \Illuminate\Http\JsonResponse([
+        'success' => true,
+    ], 200);
 });
