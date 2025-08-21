@@ -95,10 +95,6 @@ COPY --from=builder /usr/local/etc/php/conf.d/ /usr/local/etc/php/conf.d/
 COPY --from=builder /usr/local/bin/ /usr/local/bin/
 COPY --from=builder /usr/local/bin/composer /usr/local/bin/composer
 
-RUN chmod +x /usr/local/bin/entrypoint.sh && chmod +x /usr/local/bin/composer
-
-
-
 # Use the recommended production PHP configuration
 # -----------------------------------------------------------
 # PHP provides development and production configurations.
@@ -121,7 +117,9 @@ WORKDIR /app
 
 # Ensure correct permissions
 RUN chown -R www-data:www-data /app \
-    && chown -R www-data:www-data /usr/local/bin/composer
+    && chown www-data:www-data /usr/local/bin/composer \
+    && chmod +x /usr/local/bin/entrypoint.sh \
+    && chmod +x /usr/local/bin/composer
 
 #
 COPY ./docker/wait-for-it.sh /usr/local/bin/wait-for-it.sh
