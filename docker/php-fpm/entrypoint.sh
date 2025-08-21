@@ -1,11 +1,11 @@
 #!/bin/sh
 set -e
 
-# Run Laravel migrations
-# -----------------------------------------------------------
-# Ensure the database schema is up to date.
-# -----------------------------------------------------------
-php artisan migrate --force
+## Run Laravel migrations
+## -----------------------------------------------------------
+## Ensure the database schema is up to date.
+## -----------------------------------------------------------
+#php artisan migrate --force
 
 # Clear and cache configurations
 # -----------------------------------------------------------

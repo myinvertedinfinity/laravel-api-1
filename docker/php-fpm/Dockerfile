@@ -84,7 +84,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Copy the initialization script
 COPY ./docker/php-fpm/entrypoint.sh /usr/local/bin/entrypoint.sh
 COPY ./docker/wait-for-it.sh /usr/local/bin/wait-for-it.sh
-RUN chmod +x /usr/local/bin/entrypoint.sh && chmod +x /usr/local/bin/wait-for-it.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh \
+    && chmod +x /usr/local/bin/wait-for-it.sh
 
 # Copy the initial storage structure
 #COPY ./storage /app/storage-init
@@ -121,8 +122,12 @@ RUN chown -R www-data:www-data /app
 USER www-data
 
 # Change the default command to run the entrypoint script
-ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+#ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 
 ## Expose port 9000 and start php-fpm server
 #EXPOSE 9000
 #CMD ["php-fpm"]
+
+COPY --chmod=+x ./docker/wait-for-it.sh /usr/local/bin/wait-for-it.sh
+ENTRYPOINT ["wait-for-it.sh", "mariadb:3306", "--"]
+CMD ["php-fpm"]
