@@ -68,7 +68,7 @@ RUN ls -l /usr/local/bin/composer
 
 
 # Stage 2: Production environment
-FROM php:8.4-fpm AS production
+FROM php:8.4-fpm AS app
 
 # Install only runtime libraries needed in production
 # libfcgi-bin and procps are required for the php-fpm-healthcheck script
@@ -142,31 +142,3 @@ CMD ["php-fpm"]
 
 #ENTRYPOINT ["/usr/local/bin/wait-for-it.sh", "mariadb:3306", "--"]
 #CMD ["php-fpm"]
-
-
-FROM mariadb:12.1.1-rc as mariadb
-
-COPY ./docker/mariadb/my.cnf /etc/mysql/my.cnf
-
-
-FROM cr.selcloud.ru/gitlab-adnm-registry/redis:7.2.1 as redis
-
-COPY ./docker/redis/redis.conf /etc/redis/redis.conf
-
-FROM nginx:alpine as nginx
-
-COPY --from=builder /app /app
-
-# Copy custom Nginx configuration
-# -----------------------------------------------------------
-# Replace the default Nginx configuration with our custom one
-# that is optimized for serving a Laravel application.
-# -----------------------------------------------------------
-COPY ./docker/nginx/nginx.conf /etc/nginx/nginx.conf
-
-# Set the working directory to the public folder
-WORKDIR /app/public
-
-# Expose port 80 and start Nginx
-#EXPOSE 80
-CMD ["nginx", "-g", "daemon off;"]
