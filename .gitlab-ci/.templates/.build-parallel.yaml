@@ -11,13 +11,17 @@
   parallel:
     matrix:
       - SERVICE: nginx
-        DOCKERFILE_PATH: "docker/nginx/Dockerfile"
+        DOCKERFILE_PATH: "docker/Dockerfile"
+        TARGET: nginx
       - SERVICE: mariadb
-        DOCKERFILE_PATH: "docker/mariadb/Dockerfile"
+        DOCKERFILE_PATH: "docker/Dockerfile"
+        TARGET: mariadb
       - SERVICE: redis
-        DOCKERFILE_PATH: "docker/redis/Dockerfile"
+        DOCKERFILE_PATH: "docker/Dockerfile"
+        TARGET: redis
       - SERVICE: php-fpm
-        DOCKERFILE_PATH: "docker/php-fpm/Dockerfile"
+        DOCKERFILE_PATH: "docker/Dockerfile"
+        TARGET: production
   before_script:
     - mkdir -p /kaniko/.docker
     - echo "{\"auths\":{\"${SELECTEL_REGISTRY}\":{\"auth\":\"$(echo -n "${SELECTEL_REGISTRY_USER}:${SELECTEL_REGISTRY_KEY}" | base64 | tr -d '\n' )\"}}}" > /kaniko/.docker/config.json

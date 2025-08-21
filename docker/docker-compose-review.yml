@@ -26,7 +26,8 @@ services:
     image: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_mariadb:latest
     build:
       context: ../
-      dockerfile: docker/mariadb/Dockerfile
+      dockerfile: docker/Dockerfile
+      target: mariadb
     restart: on-failure
     environment:
       - TASK_SLOT=1
@@ -46,7 +47,8 @@ services:
     image: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_redis:latest
     build:
       context: ../
-      dockerfile: docker/redis/Dockerfile
+      dockerfile: docker/Dockerfile
+      target: redis
     restart: on-failure
     networks:
       - internal
@@ -59,7 +61,7 @@ services:
     <<: *app-tpl
     build:
       context: ../
-      dockerfile: docker/php-fpm/Dockerfile
+      dockerfile: docker/Dockerfile
       target: production
       args:
         - ENV=review
@@ -105,7 +107,8 @@ services:
     image: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_nginx:latest
     build:
       context: ../
-      dockerfile: docker/nginx/Dockerfile
+      dockerfile: docker/Dockerfile
+      target: nginx
     restart: on-failure
     environment:
       - APP_URL=https://${CI_COMMIT_REF_SLUG}.${REVIEW_HOST}
