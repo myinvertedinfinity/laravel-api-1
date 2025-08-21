@@ -83,7 +83,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # Copy the initialization script
 COPY ./docker/php-fpm/entrypoint.sh /usr/local/bin/entrypoint.sh
-RUN chmod +x /usr/local/bin/entrypoint.sh
+COPY ./docker/wait-for-it.sh /usr/local/bin/wait-for-it.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh && chmod +x /usr/local/bin/wait-for-it.sh
 
 # Copy the initial storage structure
 #COPY ./storage /app/storage-init
