@@ -27,7 +27,6 @@ variables:
 build:
   extends:
     - .build-template
-    - .before-script-kaniko-registry-auth
     - .condition-rule-branch-review-auto
   tags:
     - adn-docker-stage-runner

@@ -1,17 +1,11 @@
-.before-script-kaniko-registry-auth:
-  before_script:
-    - mkdir -p /kaniko/.docker
-    - echo "{\"auths\":{\"${SELECTEL_REGISTRY}\":{\"auth\":\"$(echo -n "${SELECTEL_REGISTRY_USER}:${SELECTEL_REGISTRY_KEY}" | base64 | tr -d '\n' )\"}}}" > /kaniko/.docker/config.json
-    - |
-    - if ! git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA | grep -q "docker/${SERVICE}/"; then
-       echo "No changes detected for ${SERVICE}. Skipping build."
-       exit 0
-      fi
 .build-template:
   image:
     name: gcr.io/kaniko-project/executor:v1.22.0-debug
     entrypoint: [""]
   stage: build
+  rules:
+    - changes:
+        - "docker/${SERVICE}/**"
   parallel:
     matrix:
       - SERVICE: nginx
@@ -23,7 +17,9 @@
       - SERVICE: php-fpm
         DOCKERFILE_PATH: "docker/php-fpm/Dockerfile"
   before_script:
-    - ls -la ${CI_PROJECT_DIR}/redis
+    - mkdir -p /kaniko/.docker
+    - echo "{\"auths\":{\"${SELECTEL_REGISTRY}\":{\"auth\":\"$(echo -n "${SELECTEL_REGISTRY_USER}:${SELECTEL_REGISTRY_KEY}" | base64 | tr -d '\n' )\"}}}" > /kaniko/.docker/config.json
+
   script:
     - /kaniko/executor
       --context "${CI_PROJECT_DIR}"
