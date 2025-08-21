@@ -30,4 +30,5 @@
     - /kaniko/executor
       --context "${CI_PROJECT_DIR}"
       --dockerfile "docker/Dockerfile"
+      --target "${TARGET}"
       --destination "${IMAGE_TAG}"
