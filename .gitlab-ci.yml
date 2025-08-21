@@ -53,10 +53,10 @@ composer_install:
       - vendor/
   script:
     - echo "Проверка актуальности composer.lock..."
-    - docker exec -i ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_app composer validate --no-check-all --strict
+    - docker exec -i ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_app /usr/local/bin/composer validate --no-check-all --strict
 
     - echo "Установка зависимостей Composer..."
-    - docker exec -i ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_app composer install --no-interaction --prefer-dist --optimize-autoloader
+    - docker exec -i ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_app /usr/local/bin/composer install --no-interaction --prefer-dist --optimize-autoloader
   tags:
     - adn-shell-stage-runner
 
@@ -68,7 +68,7 @@ migrate:
     - "deploy"
   script:
     - echo "Выполнение миграций..."
-    - docker exec -i ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_app /usr/local/bin/wait-for-it.sh --"php artisan migrate --force"
+    - docker exec -i ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_app /usr/local/bin/wait-for-it.sh mariadb:3306 --"php artisan migrate --force"
   tags:
     - adn-shell-stage-runner
 
