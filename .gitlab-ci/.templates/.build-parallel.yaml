@@ -6,6 +6,8 @@
   rules:
     - changes:
         - "docker/${SERVICE}/**"
+      when: on_success # Выполнять, если изменения есть
+    - when: never # Пропускать, если изменений нет
   parallel:
     matrix:
       - SERVICE: nginx
