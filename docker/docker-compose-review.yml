@@ -65,7 +65,7 @@ services:
         - ENV=review
     environment:
       - APP_URL=https://${CI_COMMIT_REF_SLUG}.${REVIEW_HOST}
-    command: ["wait-for-it.sh", "mariadb:3306", "--", "php-fpm"]
+
 
   cron:
     container_name: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_cron
