@@ -125,12 +125,12 @@ RUN chmod +x /usr/local/bin/wait-for-it.sh
 USER www-data
 
 # Change the default command to run the entrypoint script
-ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+#ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 
 ## Expose port 9000 and start php-fpm server
 #EXPOSE 9000
 #CMD ["php-fpm"]
 
 
-#ENTRYPOINT ["wait-for-it.sh", "mariadb:3306", "--"]
-#CMD ["php-fpm"]
+ENTRYPOINT ["/usr/local/bin/wait-for-it.sh", "mariadb:3306", "--"]
+CMD ["php-fpm"]
