@@ -31,6 +31,9 @@ build:
     - .condition-rule-branch-review-auto
   tags:
     - adn-docker-stage-runner
+  only:
+    changes:
+      - docker/**/
 
 
 # Развертывание Docker Compose
