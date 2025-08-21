@@ -84,7 +84,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Copy the initialization script
 COPY ./docker/php-fpm/entrypoint.sh /usr/local/bin/entrypoint.sh
 COPY ./docker/wait-for-it.sh /usr/local/bin/wait-for-it.sh
-RUN chmod +x /usr/local/bin/entrypoint.sh
+
 
 # Copy the initial storage structure
 #COPY ./storage /app/storage-init
@@ -95,6 +95,7 @@ COPY --from=builder /usr/local/etc/php/conf.d/ /usr/local/etc/php/conf.d/
 COPY --from=builder /usr/local/bin/ /usr/local/bin/
 COPY --from=builder /usr/local/bin/composer /usr/local/bin/composer
 
+RUN chmod +x /usr/local/bin/entrypoint.sh && chmod +x /usr/local/bin/composer
 # Use the recommended production PHP configuration
 # -----------------------------------------------------------
 # PHP provides development and production configurations.
