@@ -68,7 +68,7 @@ migrate:
     - "deploy"
   script:
     - echo "Выполнение миграций..."
-    - docker exec -i ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_app php artisan migrate --force
+    - docker exec -i ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_app /usr/local/bin/wait-for-it.sh --"php artisan migrate --force"
   tags:
     - adn-shell-stage-runner
 

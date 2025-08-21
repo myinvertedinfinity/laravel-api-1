@@ -119,8 +119,8 @@ WORKDIR /app
 RUN chown -R www-data:www-data /app
 
 #
-#COPY ./docker/wait-for-it.sh /usr/local/bin/wait-for-it.sh
-#RUN chmod +x /usr/local/bin/wait-for-it.sh
+COPY ./docker/wait-for-it.sh /usr/local/bin/wait-for-it.sh
+RUN chmod +x /usr/local/bin/wait-for-it.sh
 
 # Switch to the non-privileged user to run the application
 USER www-data
