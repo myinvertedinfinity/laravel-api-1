@@ -109,6 +109,7 @@ services:
       args:
         - PROJECT_PREFIX=${PROJECT_PREFIX}
         - CI_COMMIT_REF_SLUG=${CI_COMMIT_REF_SLUG}
+        - IMAGE_TAG=${IMAGE_TAG}
     restart: on-failure
     environment:
       - APP_URL=https://${CI_COMMIT_REF_SLUG}.${REVIEW_HOST}
