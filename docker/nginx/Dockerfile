@@ -1,7 +1,4 @@
 FROM nginx:alpine
-ARG PROJECT_PREFIX
-ARG CI_COMMIT_REF_SLUG
-ARG IMAGE_TAG
 
 # Copy custom Nginx configuration
 # -----------------------------------------------------------
@@ -10,7 +7,7 @@ ARG IMAGE_TAG
 # -----------------------------------------------------------
 COPY ./docker/nginx/nginx.conf /etc/nginx/nginx.conf
 
-COPY . /app
+COPY --from=builder /app /app
 
 # Set the working directory to the public folder
 WORKDIR /app/public

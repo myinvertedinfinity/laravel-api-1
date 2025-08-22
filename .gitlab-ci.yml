@@ -29,7 +29,8 @@ build_app:
   stage: build_app
   variables:
     SERVICE: "php-fpm"
-    DOCKERFILE_PATH: "docker/php-fpm/Dockerfile"
+    DOCKERFILE_PATH: "docker/Dockerfile"
+    TARGET: app
   tags:
     - adn-docker-stage-runner
 
@@ -42,7 +43,8 @@ build_services:
   parallel:
     matrix:
       - SERVICE: nginx
-        DOCKERFILE_PATH: "docker/nginx/Dockerfile"
+        DOCKERFILE_PATH: "docker/Dockerfile"
+        TARGET: nginx
       - SERVICE: mariadb
         DOCKERFILE_PATH: "docker/mariadb/Dockerfile"
       - SERVICE: redis
