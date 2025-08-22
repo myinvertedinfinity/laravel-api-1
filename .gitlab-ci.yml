@@ -4,8 +4,7 @@ include:
   - local: "/.gitlab-ci/.templates/.condition.yaml"
 
 stages:
-  - build_app       # Сборка PHP-FPM (базовый образ)
-  - build_services  # Сборка Nginx, MariaDB, Redis
+  - build
   - deploy          # Развертывание
   - post_deploy     # Post-деплой-задачи (composer, миграции)
   - cleanup         # Очистка (stop)
@@ -26,7 +25,7 @@ build_app:
   extends:
     - .build-template
     - .condition-rule-branch-review-auto
-  stage: build_app
+  stage: build
   variables:
     SERVICE: "php-fpm"
     DOCKERFILE_PATH: "docker/Dockerfile"
@@ -42,7 +41,7 @@ build_services:
   extends:
     - .build-template
     - .condition-rule-branch-review-auto
-  stage: build_services
+  stage: build
   dependencies:
     - build_app
   parallel:
