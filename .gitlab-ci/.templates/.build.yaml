@@ -15,4 +15,4 @@
       --ignore-path /workspace
       --context "${CI_PROJECT_DIR}"
       --dockerfile "docker/${SERVICE}/Dockerfile"
-      --destination "${IMAGE_NAME}"
+      --destination "${IMAGE_TAG}"
