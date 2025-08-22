@@ -1,22 +1,19 @@
 include:
   - local: "/.gitlab-ci/.templates/.build.yaml"
-#  - local: "/.gitlab-ci/.templates/.build-parallel.yaml"
   - local: "/.gitlab-ci/.templates/.deploy.yaml"
   - local: "/.gitlab-ci/.templates/.condition.yaml"
 
 stages:
-  - build_app  # Сначала PHP-FPM
-  - build_services  # Затем Nginx и остальные
-  - deploy
-  - composer_install
-  - migrate
-  - stop
+  - build_app       # Сборка PHP-FPM (базовый образ)
+  - build_services  # Сборка Nginx, MariaDB, Redis
+  - deploy          # Развертывание
+  - post_deploy     # Post-деплой-задачи (composer, миграции)
+  - cleanup         # Очистка (stop)
 
 variables:
   PROJECT_PREFIX: laravel1
   PROJECT_PREFIX_DOCKER: laravel1
   REVIEW_HOST: laravel1.ak.orog.ru
-  IMAGE: ${SELECTEL_REGISTRY}/${SELECTEL_REGISTRY_ID}/${CI_PROJECT_PATH}/${CI_COMMIT_REF_SLUG}
   IMAGE_TAG: ${SELECTEL_REGISTRY}/${SELECTEL_REGISTRY_ID}/${CI_PROJECT_PATH}/${CI_COMMIT_REF_SLUG}:${CI_COMMIT_SHORT_SHA}
   CACHE_TAG: ${SELECTEL_REGISTRY}/${SELECTEL_REGISTRY_ID}/${CI_PROJECT_PATH}/cache
   APP_HOST: ${CI_COMMIT_REF_SLUG}.${REVIEW_HOST}
@@ -24,25 +21,23 @@ variables:
   APP_ENV: review-${CI_COMMIT_REF_SLUG}
   USER_UID: ${UID}
 
-
-build:
-  extends:
-    - .build-template
-    - .condition-rule-branch-review-auto
-  tags:
-    - adn-docker-stage-runner
-
+# Сборка PHP-FPM (базовый образ)
 build_app:
   extends:
     - .build-template
+    - .condition-rule-branch-review-auto
   stage: build_app
   variables:
     SERVICE: "php-fpm"
     DOCKERFILE_PATH: "docker/php-fpm/Dockerfile"
+  tags:
+    - adn-docker-stage-runner
 
+# Сборка остальных сервисов (зависит от build_app)
 build_services:
   extends:
     - .build-template
+    - .condition-rule-branch-review-auto
   stage: build_services
   parallel:
     matrix:
@@ -52,54 +47,52 @@ build_services:
         DOCKERFILE_PATH: "docker/mariadb/Dockerfile"
       - SERVICE: redis
         DOCKERFILE_PATH: "docker/redis/Dockerfile"
-  needs:
-    - job: build_app
-      optional: false  # Обязательная зависимость для всех
+  needs: ["build_app"]  # Явная зависимость
+  tags:
+    - adn-docker-stage-runner
 
-
-
-# Развертывание Docker Compose
+# Развертывание (зависит от всех сборок)
 deploy:
   extends:
     - .deploy-template
     - .condition-rule-branch-review-auto
+  stage: deploy
+  needs:
+    - job: build_app
+    - job: build_services
   tags:
     - adn-shell-stage-runner
 
-
-# Установка зависимостей Composer
+# Установка Composer (после деплоя)
 composer_install:
-  stage: composer_install
-  image: "${DOCKER_REGISTRY}/${PROJECT_NAME}/php-fpm:${DOCKER_IMAGE_TAG}"
-  needs:
-    - "deploy"
+  stage: post_deploy
+  image: "${IMAGE_TAG}"  # Используем собранный образ php-fpm
+  needs: ["deploy"]
   cache:
     key: "composer-vendor"
     paths:
       - vendor/
   script:
-    - echo "Проверка актуальности composer.lock..."
-    - docker exec -i ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_app /usr/local/bin/composer validate --no-check-all --strict
-
-    - echo "Установка зависимостей Composer..."
-    - docker exec -i ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_app /usr/local/bin/composer install --no-interaction --prefer-dist --optimize-autoloader
+    - echo "Проверка composer.lock..."
+    - docker exec -i ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_app composer validate --no-check-all --strict
+    - docker exec -i ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_app composer install --no-interaction --prefer-dist --optimize-autoloader
   tags:
     - adn-shell-stage-runner
 
-# Выполнение миграций
+# Миграции (после composer_install)
 migrate:
-  stage: migrate
-  image: "${DOCKER_REGISTRY}/${PROJECT_NAME}/php-fpm:${DOCKER_IMAGE_TAG}"
-  needs:
-    - "deploy"
+  stage: post_deploy
+  image: "${IMAGE_TAG}"
+  needs: ["composer_install"]  # Зависит от установки зависимостей
   script:
-    - echo "Выполнение миграций..."
-    - docker exec -i ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_app /usr/local/bin/wait-for-it.sh mariadb:3306 -- php artisan migrate
+    - echo "Запуск миграций..."
+    - docker exec -i ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_app wait-for-it.sh mariadb:3306 -- php artisan migrate
   tags:
     - adn-shell-stage-runner
 
+# Очистка (ручная остановка окружения)
 stop:
-  stage: deploy
+  stage: cleanup
   variables:
     GIT_STRATEGY: none
   environment:
@@ -107,12 +100,9 @@ stop:
     action: stop
   script:
     - sh ./docker/clear_containers.sh ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}
-#    - docker images --filter "dangling=true" -q | xargs -r docker rmi
     - docker images --filter "reference=${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_*" -q | xargs -r docker rmi
     - docker network ls --filter "name=${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_*" -q | xargs -r docker network rm
     - rm -rf /var/www/tmp-new/${PROJECT_PREFIX}/${CI_COMMIT_REF_SLUG}/storage
-
-    - echo "Удаление директории db-data..."
     - rm -rf /var/www/tmp-new/${PROJECT_PREFIX}/${CI_COMMIT_REF_SLUG}/db-data || true
     - docker builder prune -f
   extends:
