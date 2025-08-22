@@ -59,7 +59,7 @@ services:
     <<: *app-tpl
     build:
       context: ../
-      dockerfile: docker/php-fpm/Dockerfile
+      dockerfile: docker/Dockerfile
       target: app
       args:
         - ENV=review
@@ -105,7 +105,8 @@ services:
     image: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_nginx:latest
     build:
       context: ../
-      dockerfile: docker/nginx/Dockerfile
+      dockerfile: docker/Dockerfile
+      target: nginx
       args:
         - PROJECT_PREFIX=${PROJECT_PREFIX}
         - CI_COMMIT_REF_SLUG=${CI_COMMIT_REF_SLUG}
