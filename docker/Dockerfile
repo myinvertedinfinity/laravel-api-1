@@ -145,6 +145,8 @@ CMD ["php-fpm"]
 
 
 FROM nginx:alpine as nginx
+COPY --from=builder /app /app
+
 
 # Copy custom Nginx configuration
 # -----------------------------------------------------------
@@ -152,8 +154,6 @@ FROM nginx:alpine as nginx
 # that is optimized for serving a Laravel application.
 # -----------------------------------------------------------
 COPY ./docker/nginx/nginx.conf /etc/nginx/nginx.conf
-
-COPY --from=builder /app /app
 
 # Set the working directory to the public folder
 WORKDIR /app/public

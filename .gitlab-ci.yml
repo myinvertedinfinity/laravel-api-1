@@ -31,6 +31,9 @@ build_app:
     SERVICE: "php-fpm"
     DOCKERFILE_PATH: "docker/Dockerfile"
     TARGET: app
+  artifacts:
+    paths:
+      - /app
   tags:
     - adn-docker-stage-runner
 
@@ -40,6 +43,8 @@ build_services:
     - .build-template
     - .condition-rule-branch-review-auto
   stage: build_services
+  dependencies:
+    - build_app
   parallel:
     matrix:
       - SERVICE: nginx
