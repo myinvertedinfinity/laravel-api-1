@@ -34,7 +34,7 @@ build:
 
 build_app:
   extends:
-  - .build-template
+    - .build-template
   stage: build_app
   variables:
     SERVICE: "php-fpm"
@@ -42,7 +42,7 @@ build_app:
 
 build_services:
   extends:
-  - .build-template
+    - .build-template
   stage: build_services
   parallel:
     matrix:
