@@ -1,51 +1,17 @@
-.before-script-kaniko-registry-auth:
-  before_script:
-    - mkdir -p /kaniko/.docker
-    - echo "{\"auths\":{\"${SELECTEL_REGISTRY}\":{\"auth\":\"$(echo -n "${SELECTEL_REGISTRY_USER}:${SELECTEL_REGISTRY_KEY}" | base64 | tr -d '\n' )\"}}}" > /kaniko/.docker/config.json
-
 .build-template:
   image:
     name: gcr.io/kaniko-project/executor:v1.22.0-debug
     entrypoint: [""]
-  stage: build
+  before_script:
+    - mkdir -p /kaniko/.docker
+    - echo "{\"auths\":{\"${SELECTEL_REGISTRY}\":{\"auth\":\"$(echo -n "${SELECTEL_REGISTRY_USER}:${SELECTEL_REGISTRY_KEY}" | base64 | tr -d '\n' )\"}}}" > /kaniko/.docker/config.json
   script:
-      # Сборка образа для nginx
-      - /kaniko/executor
-        --cache=true
-        --cache-copy-layers=true
-        --cache-run-layers=true
-        --cache-repo="${CACHE_TAG}"
-        --ignore-path /workspace
-        --context "${CI_PROJECT_DIR}/nginx"
-        --dockerfile "${CI_PROJECT_DIR}/docker/nginx/Dockerfile"
-        --destination "${IMAGE_TAG}"
-      # Сборка образа для mariadb
-      - /kaniko/executor
-        --cache=true
-        --cache-copy-layers=true
-        --cache-run-layers=true
-        --cache-repo="${CACHE_TAG}"
-        --ignore-path /workspace
-        --context "${CI_PROJECT_DIR}/mariadb"
-        --dockerfile "${CI_PROJECT_DIR}/docker/mariadb/Dockerfile"
-        --destination "${DOCKER_REGISTRY}/${PROJECT_NAME}/mariadb:${DOCKER_IMAGE_TAG}"
-      # Сборка образа для redis
-      - /kaniko/executor
-        --cache=true
-        --cache-copy-layers=true
-        --cache-run-layers=true
-        --cache-repo="${CACHE_TAG}"
-        --ignore-path /workspace
-        --context "${CI_PROJECT_DIR}/redis"
-        --dockerfile "${CI_PROJECT_DIR}/docker/redis/Dockerfile"
-        --destination "${DOCKER_REGISTRY}/${PROJECT_NAME}/redis:${DOCKER_IMAGE_TAG}"
-      # Сборка образа для php-fpm (используется также для scheduler и queue)
-      - /kaniko/executor
-        --cache=true
-        --cache-copy-layers=true
-        --cache-run-layers=true
-        --cache-repo="${CACHE_TAG}"
-        --ignore-path /workspace
-        --context "${CI_PROJECT_DIR}/php-fpm"
-        --dockerfile "${CI_PROJECT_DIR}/docker/php-fpm/Dockerfile"
-        --destination "${DOCKER_REGISTRY}/${PROJECT_NAME}/php-fpm:${DOCKER_IMAGE_TAG}"
+    - /kaniko/executor
+      --cache=true
+      --cache-copy-layers=true
+      --cache-run-layers=true
+      --cache-repo="${CACHE_TAG}"
+      --ignore-path /workspace
+      --context "${CI_PROJECT_DIR}"
+      --dockerfile "docker/${SERVICE}/Dockerfile"
+      --destination "${IMAGE_TAG}"

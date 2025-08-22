@@ -1,11 +1,12 @@
 include:
-#  - local: "/.gitlab-ci/.templates/.build.yaml"
-  - local: "/.gitlab-ci/.templates/.build-parallel.yaml"
+  - local: "/.gitlab-ci/.templates/.build.yaml"
+#  - local: "/.gitlab-ci/.templates/.build-parallel.yaml"
   - local: "/.gitlab-ci/.templates/.deploy.yaml"
   - local: "/.gitlab-ci/.templates/.condition.yaml"
 
 stages:
-  - build
+  - build_app  # Сначала PHP-FPM
+  - build_services  # Затем Nginx и остальные
   - deploy
   - composer_install
   - migrate
@@ -30,6 +31,29 @@ build:
     - .condition-rule-branch-review-auto
   tags:
     - adn-docker-stage-runner
+
+build_app:
+  extends: .build-template
+  stage: build_app
+  variables:
+    SERVICE: "php-fpm"
+    DOCKERFILE_PATH: "docker/php-fpm/Dockerfile"
+
+build_services:
+  extends: .build-template
+  stage: build_services
+  parallel:
+    matrix:
+      - SERVICE: nginx
+        DOCKERFILE_PATH: "docker/nginx/Dockerfile"
+      - SERVICE: mariadb
+        DOCKERFILE_PATH: "docker/mariadb/Dockerfile"
+      - SERVICE: redis
+        DOCKERFILE_PATH: "docker/redis/Dockerfile"
+  needs:
+    - job: build_app
+      optional: false  # Обязательная зависимость для всех
+
 
 
 # Развертывание Docker Compose
