@@ -33,14 +33,16 @@ build:
     - adn-docker-stage-runner
 
 build_app:
-  extends: .build-template
+  extends:
+  - .build-template
   stage: build_app
   variables:
     SERVICE: "php-fpm"
     DOCKERFILE_PATH: "docker/php-fpm/Dockerfile"
 
 build_services:
-  extends: .build-template
+  extends:
+  - .build-template
   stage: build_services
   parallel:
     matrix:
