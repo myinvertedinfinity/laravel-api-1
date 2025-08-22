@@ -7,7 +7,7 @@ FROM nginx:alpine
 # -----------------------------------------------------------
 COPY ./docker/nginx/nginx.conf /etc/nginx/nginx.conf
 
-COPY --from=app /app /app
+COPY --from=builder /app /app
 
 # Set the working directory to the public folder
 WORKDIR /app/public
