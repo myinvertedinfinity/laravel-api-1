@@ -10,7 +10,7 @@ ARG IMAGE_TAG
 # -----------------------------------------------------------
 COPY ./docker/nginx/nginx.conf /etc/nginx/nginx.conf
 
-COPY --from=${IMAGE_TAG} /app /app
+COPY . /app
 
 # Set the working directory to the public folder
 WORKDIR /app/public
