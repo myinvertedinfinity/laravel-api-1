@@ -10,4 +10,4 @@
     url: https://${CI_COMMIT_REF_SLUG}.${REVIEW_HOST}
   script:
     - echo "Запуск Docker Compose..."
-    - docker compose -f ./docker/docker-compose-review.yml --project-name ${PROJECT_PREFIX_DOCKER}_${CI_COMMIT_REF_SLUG} up -d --build
+    - docker compose -f ./docker/docker-compose-review.yml --project-name ${PROJECT_PREFIX_DOCKER}_${CI_COMMIT_REF_SLUG} up -d

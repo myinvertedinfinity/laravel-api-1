@@ -1,5 +1,5 @@
 # Stage 1: Build environment and Composer dependencies
-FROM php:8.4-fpm AS builder
+FROM cr.selcloud.ru/gitlab-adnm-registry/php:8.3.8-fpm AS builder
 
 # Install system dependencies and PHP extensions required for Laravel + MySQL/PostgreSQL support
 # Some dependencies are required for PHP extensions only in the build stage
@@ -68,7 +68,7 @@ RUN ls -l /usr/local/bin/composer
 
 
 # Stage 2: Production environment
-FROM php:8.4-fpm AS app
+FROM cr.selcloud.ru/gitlab-adnm-registry/php:8.3.8-fpm AS app
 
 # Install only runtime libraries needed in production
 # libfcgi-bin and procps are required for the php-fpm-healthcheck script
