@@ -144,7 +144,7 @@ CMD ["php-fpm"]
 #CMD ["php-fpm"]
 
 
-FROM nginx:alpine as nginx
+FROM cr.selcloud.ru/gitlab-adnm-registry/nginx:1.27-alpine as nginx
 COPY --from=app /app /app
 
 
