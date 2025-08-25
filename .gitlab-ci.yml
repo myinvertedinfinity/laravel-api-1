@@ -37,7 +37,7 @@ deploy:
     - .condition-rule-branch-review-auto
   stage: deploy
   needs:
-    - job: build_app
+    - job: build
   tags:
     - adn-shell-stage-runner
 
