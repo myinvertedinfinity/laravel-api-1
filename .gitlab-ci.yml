@@ -26,37 +26,10 @@ build_app:
     - .build-template
     - .condition-rule-branch-review-auto
   stage: build
-  variables:
-    SERVICE: "app"
-    TARGET: app
-  artifacts:
-    paths:
-      - /app
   tags:
     - adn-docker-stage-runner
 
-# Сборка остальных сервисов (зависит от build_app)
-build_services:
-  extends:
-    - .build-template
-    - .condition-rule-branch-review-auto
-  stage: build
-  dependencies:
-    - build_app
-  parallel:
-    matrix:
-      - SERVICE: nginx
-        DOCKERFILE_PATH: "docker/Dockerfile"
-        TARGET: nginx
-      - SERVICE: mariadb
-        DOCKERFILE_PATH: "docker/Dockerfile"
-        TARGET: mariadb
-      - SERVICE: redis
-        DOCKERFILE_PATH: "docker/Dockerfile"
-        TARGET: redis
-  needs: ["build_app"]  # Явная зависимость
-  tags:
-    - adn-docker-stage-runner
+
 
 # Развертывание (зависит от всех сборок)
 deploy:
