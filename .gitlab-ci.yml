@@ -20,8 +20,7 @@ variables:
   APP_ENV: review-${CI_COMMIT_REF_SLUG}
   USER_UID: ${UID}
 
-# Сборка PHP-FPM (базовый образ)
-build_app:
+build:
   extends:
     - .build-template
     - .condition-rule-branch-review-auto
@@ -42,27 +41,11 @@ deploy:
   tags:
     - adn-shell-stage-runner
 
-# Установка Composer (после деплоя)
-composer_install:
-  stage: post_deploy
-  image: "${IMAGE_TAG}"  # Используем собранный образ php-fpm
-  needs: ["deploy"]
-  cache:
-    key: "composer-vendor"
-    paths:
-      - vendor/
-  script:
-    - echo "Проверка composer.lock..."
-    - docker exec -i ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_app composer validate --no-check-all --strict
-    - docker exec -i ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_app composer install --no-interaction --prefer-dist --optimize-autoloader
-  tags:
-    - adn-shell-stage-runner
-
 # Миграции (после composer_install)
 migrate:
   stage: post_deploy
   image: "${IMAGE_TAG}"
-  needs: ["composer_install"]  # Зависит от установки зависимостей
+  needs: ["deploy"]
   script:
     - echo "Запуск миграций..."
     - docker exec -i ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_app wait-for-it.sh mariadb:3306 -- php artisan migrate
