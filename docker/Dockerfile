@@ -166,3 +166,8 @@ CMD ["nginx", "-g", "daemon off;"]
 FROM cr.selcloud.ru/gitlab-adnm-registry/redis:7.2.1 as redis
 
 COPY ./docker/redis/redis.conf /etc/redis/redis.conf
+
+
+FROM mariadb:12.1.1 as mariadb
+
+COPY ./docker/mariadb/my.cnf /etc/mysql/my.cnf

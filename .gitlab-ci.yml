@@ -27,8 +27,7 @@ build_app:
     - .condition-rule-branch-review-auto
   stage: build
   variables:
-    SERVICE: "php-fpm"
-    DOCKERFILE_PATH: "docker/Dockerfile"
+    SERVICE: "app"
     TARGET: app
   artifacts:
     paths:

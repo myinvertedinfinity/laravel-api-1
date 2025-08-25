@@ -11,7 +11,7 @@
         DOCKERFILE_PATH: "docker/mariadb/Dockerfile"
       - SERVICE: redis
         DOCKERFILE_PATH: "docker/redis/Dockerfile"
-      - SERVICE: php-fpm
+      - SERVICE: app
         DOCKERFILE_PATH: "docker/php-fpm/Dockerfile"
   before_script:
     - mkdir -p /kaniko/.docker
