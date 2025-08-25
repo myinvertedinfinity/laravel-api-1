@@ -168,6 +168,6 @@ FROM cr.selcloud.ru/gitlab-adnm-registry/redis:7.2.1 as redis
 COPY ./docker/redis/redis.conf /etc/redis/redis.conf
 
 
-FROM mariadb:12.1.2 as mariadb
+FROM mariadb:12 as mariadb
 
 COPY ./docker/mariadb/my.cnf /etc/mysql/my.cnf
