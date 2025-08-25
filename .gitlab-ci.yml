@@ -39,7 +39,6 @@ deploy:
   stage: deploy
   needs:
     - job: build_app
-    - job: build_services
   tags:
     - adn-shell-stage-runner
 
