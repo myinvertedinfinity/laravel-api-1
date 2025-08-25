@@ -50,9 +50,11 @@ build_services:
         DOCKERFILE_PATH: "docker/Dockerfile"
         TARGET: nginx
       - SERVICE: mariadb
-        DOCKERFILE_PATH: "docker/mariadb/Dockerfile"
+        DOCKERFILE_PATH: "docker/Dockerfile"
+        TARGET: mariadb
       - SERVICE: redis
-        DOCKERFILE_PATH: "docker/redis/Dockerfile"
+        DOCKERFILE_PATH: "docker/Dockerfile"
+        TARGET: redis
   needs: ["build_app"]  # Явная зависимость
   tags:
     - adn-docker-stage-runner

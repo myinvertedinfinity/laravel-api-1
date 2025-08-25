@@ -161,3 +161,8 @@ WORKDIR /app/public
 # Expose port 80 and start Nginx
 #EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]
+
+
+FROM cr.selcloud.ru/gitlab-adnm-registry/redis:7.2.1 as redis
+
+COPY ./docker/redis/redis.conf /etc/redis/redis.conf
