@@ -145,7 +145,7 @@ CMD ["php-fpm"]
 
 
 FROM nginx:alpine as nginx
-COPY --from=builder /app /app
+COPY --from=app /app /app
 
 
 # Copy custom Nginx configuration
