@@ -34,48 +34,48 @@ build:
     - echo "{\"auths\":{\"${SELECTEL_REGISTRY}\":{\"auth\":\"$(echo -n "${SELECTEL_REGISTRY_USER}:${SELECTEL_REGISTRY_KEY}" | base64 | tr -d '\n' )\"}}}" > /kaniko/.docker/config.json
   script:
     - /kaniko/executor \
-      --cache=true \
-      --cache-copy-layers=true \
-      --cache-run-layers=true \
-      --cache-repo="${CACHE_TAG}" \
-      --ignore-path /workspace \
-      --context "${CI_PROJECT_DIR}" \
-      --dockerfile "docker/Dockerfile" \
-      --target "app" \
-      --destination "${IMAGE_TAG_APP}"
+        --cache=true \
+        --cache-copy-layers=true \
+        --cache-run-layers=true \
+        --cache-repo="${CACHE_TAG}" \
+        --ignore-path /workspace \
+        --context "${CI_PROJECT_DIR}" \
+        --dockerfile "docker/Dockerfile" \
+        --target "app" \
+        --destination "${IMAGE_TAG_APP}"
 
     - /kaniko/executor \
-      --cache=true \
-      --cache-copy-layers=true \
-      --cache-run-layers=true \
-      --cache-repo="${CACHE_TAG}" \
-      --ignore-path /workspace \
-      --context "${CI_PROJECT_DIR}" \
-      --dockerfile "docker/Dockerfile" \
-      --target "nginx" \
-      --destination "${IMAGE_TAG_NGINX}"
+        --cache=true \
+        --cache-copy-layers=true \
+        --cache-run-layers=true \
+        --cache-repo="${CACHE_TAG}" \
+        --ignore-path /workspace \
+        --context "${CI_PROJECT_DIR}" \
+        --dockerfile "docker/Dockerfile" \
+        --target "nginx" \
+        --destination "${IMAGE_TAG_NGINX}"
 
     - /kaniko/executor \
-      --cache=true \
-      --cache-copy-layers=true \
-      --cache-run-layers=true \
-      --cache-repo="${CACHE_TAG}" \
-      --ignore-path /workspace \
-      --context "${CI_PROJECT_DIR}" \
-      --dockerfile "docker/Dockerfile" \
-      --target "mariadb" \
-      --destination "${IMAGE_TAG_MARIADB}"
+        --cache=true \
+        --cache-copy-layers=true \
+        --cache-run-layers=true \
+        --cache-repo="${CACHE_TAG}" \
+        --ignore-path /workspace \
+        --context "${CI_PROJECT_DIR}" \
+        --dockerfile "docker/Dockerfile" \
+        --target "mariadb" \
+        --destination "${IMAGE_TAG_MARIADB}"
 
     - /kaniko/executor \
-      --cache=true \
-      --cache-copy-layers=true \
-      --cache-run-layers=true \
-      --cache-repo="${CACHE_TAG}" \
-      --ignore-path /workspace \
-      --context "${CI_PROJECT_DIR}" \
-      --dockerfile "docker/Dockerfile" \
-      --target "redis" \
-      --destination "${IMAGE_TAG_REDIS}"
+        --cache=true \
+        --cache-copy-layers=true \
+        --cache-run-layers=true \
+        --cache-repo="${CACHE_TAG}" \
+        --ignore-path /workspace \
+        --context "${CI_PROJECT_DIR}" \
+        --dockerfile "docker/Dockerfile" \
+        --target "redis" \
+        --destination "${IMAGE_TAG_REDIS}"
 
   extends:
     - .condition-rule-branch-review-auto
