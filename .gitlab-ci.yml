@@ -44,6 +44,7 @@ build:
         --dockerfile "docker/Dockerfile" \
         --target "${SERVICE}" \
         --destination "${IMAGE_TAG}"
+
       done
   extends:
     - .condition-rule-branch-review-auto
