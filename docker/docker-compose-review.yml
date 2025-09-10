@@ -57,7 +57,7 @@ services:
 
   app:
     container_name: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_app
-    image: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_app:latest
+    image: ${IMAGE_TAG}
     <<: *app-tpl
     build:
       context: ../
