@@ -34,7 +34,7 @@ build:
     - echo "{\"auths\":{\"${SELECTEL_REGISTRY}\":{\"auth\":\"$(echo -n "${SELECTEL_REGISTRY_USER}:${SELECTEL_REGISTRY_KEY}" | base64 | tr -d '\n' )\"}}}" > /kaniko/.docker/config.json
   script:
     - /kaniko/executor \
-      --cache=false \
+      --cache=true \
       --cache-copy-layers=true \
       --cache-run-layers=true \
       --cache-repo="${CACHE_TAG}" \
@@ -45,7 +45,7 @@ build:
       --destination "${IMAGE_TAG_APP}"
 
     - /kaniko/executor \
-      --cache=false \
+      --cache=true \
       --cache-copy-layers=true \
       --cache-run-layers=true \
       --cache-repo="${CACHE_TAG}" \
@@ -56,7 +56,7 @@ build:
       --destination "${IMAGE_TAG_NGINX}"
 
     - /kaniko/executor \
-      --cache=false \
+      --cache=true \
       --cache-copy-layers=true \
       --cache-run-layers=true \
       --cache-repo="${CACHE_TAG}" \
@@ -67,7 +67,7 @@ build:
       --destination "${IMAGE_TAG_MARIADB}"
 
     - /kaniko/executor \
-      --cache=false \
+      --cache=true \
       --cache-copy-layers=true \
       --cache-run-layers=true \
       --cache-repo="${CACHE_TAG}" \
