@@ -62,9 +62,7 @@ COPY . /app
 RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer \
     && composer install --no-dev --optimize-autoloader --no-interaction --no-progress --prefer-dist
 
-
-
-RUN ls -l /usr/local/bin/composer
+#RUN ls -l /usr/local/bin/composer
 
 
 # Stage 2: Production environment
@@ -98,7 +96,7 @@ COPY --from=builder /usr/local/lib/php/extensions/ /usr/local/lib/php/extensions
 COPY --from=builder /usr/local/etc/php/conf.d/ /usr/local/etc/php/conf.d/
 COPY --from=builder /usr/local/bin/ /usr/local/bin/
 COPY --from=builder /usr/local/bin/composer /usr/local/bin/composer
-COPY --from=builder /app /app
+COPY . /app
 
 # Use the recommended production PHP configuration
 # -----------------------------------------------------------
