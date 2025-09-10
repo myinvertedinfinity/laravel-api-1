@@ -23,7 +23,7 @@ services:
   # использовать подготовленный образ БД
   mariadb:
     container_name: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_mariadb
-    image: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_mariadb:latest
+    image: ${IMAGE_TAG}
     build:
       context: ../
       dockerfile: docker/Dockerfile
@@ -104,7 +104,7 @@ services:
 
   nginx:
     container_name: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_nginx
-    image: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_nginx:latest
+    image: ${IMAGE_TAG}
     build:
       context: ../
       dockerfile: docker/Dockerfile
