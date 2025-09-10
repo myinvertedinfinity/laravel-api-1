@@ -45,7 +45,6 @@ build:
         --destination "${IMAGE_TAG_APP}"
 
     - /kaniko/executor
-        --overwrite
         --cache=true
         --cache-copy-layers=true
         --cache-run-layers=true
@@ -57,7 +56,6 @@ build:
         --destination "${IMAGE_TAG_NGINX}"
 
     - /kaniko/executor
-        --overwrite
         --cache=true
         --cache-copy-layers=true
         --cache-run-layers=true
@@ -69,7 +67,6 @@ build:
         --destination "${IMAGE_TAG_MARIADB}"
 
     - /kaniko/executor
-        --overwrite
         --cache=true
         --cache-copy-layers=true
         --cache-run-layers=true
