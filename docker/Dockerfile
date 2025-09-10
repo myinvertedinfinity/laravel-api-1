@@ -94,7 +94,7 @@ COPY ./docker/wait-for-it.sh /usr/local/bin/wait-for-it.sh
 # Copy PHP extensions and libraries from the builder stage
 COPY --from=builder /usr/local/lib/php/extensions/ /usr/local/lib/php/extensions/
 COPY --from=builder /usr/local/etc/php/conf.d/ /usr/local/etc/php/conf.d/
-COPY --from=builder /usr/local/bin/ /usr/local/bin/
+#COPY --from=builder /usr/local/bin/ /usr/local/bin/
 COPY --from=builder /usr/local/bin/composer /usr/local/bin/composer
 
 # Use the recommended production PHP configuration
