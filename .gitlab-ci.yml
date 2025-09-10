@@ -32,18 +32,18 @@ build:
     - SERVICES="app nginx mariadb redis"
 
       for SERVICE in $SERVICES; do
-      IMAGE_TAG=${SELECTEL_REGISTRY}/${SELECTEL_REGISTRY_ID}/${CI_PROJECT_PATH}/${CI_COMMIT_REF_SLUG}-${SERVICE}:${CI_COMMIT_SHORT_SHA}
+IMAGE_TAG=${SELECTEL_REGISTRY}/${SELECTEL_REGISTRY_ID}/${CI_PROJECT_PATH}/${CI_COMMIT_REF_SLUG}-${SERVICE}:${CI_COMMIT_SHORT_SHA}
 
-      /kaniko/executor \
-      --cache=false \
-      --cache-copy-layers=true \
-      --cache-run-layers=true \
-      --cache-repo="${CACHE_TAG}" \
-      --ignore-path /workspace \
-      --context "${CI_PROJECT_DIR}" \
-      --dockerfile "docker/Dockerfile" \
-      --target "${SERVICE}" \
-      --destination "${IMAGE_TAG}"
+        /kaniko/executor \
+        --cache=false \
+        --cache-copy-layers=true \
+        --cache-run-layers=true \
+        --cache-repo="${CACHE_TAG}" \
+        --ignore-path /workspace \
+        --context "${CI_PROJECT_DIR}" \
+        --dockerfile "docker/Dockerfile" \
+        --target "${SERVICE}" \
+        --destination "${IMAGE_TAG}"
       done
   extends:
     - .condition-rule-branch-review-auto
