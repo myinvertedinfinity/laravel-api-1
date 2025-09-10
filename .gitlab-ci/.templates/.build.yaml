@@ -9,7 +9,6 @@
   script:
     - /kaniko/executor
       --no-cache
-      --ignore-path /workspace
       --context "${CI_PROJECT_DIR}"
       --dockerfile "docker/Dockerfile"
       --target "${SERVICE}"
