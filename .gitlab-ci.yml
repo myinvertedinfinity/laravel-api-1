@@ -30,11 +30,10 @@ build:
     entrypoint: [ "" ]
   before_script:
     - mkdir -p /kaniko/.docker
-
+    - rm -rf /kaniko/0/usr/local/bin/phar.phar
     - echo "{\"auths\":{\"${SELECTEL_REGISTRY}\":{\"auth\":\"$(echo -n "${SELECTEL_REGISTRY_USER}:${SELECTEL_REGISTRY_KEY}" | base64 | tr -d '\n' )\"}}}" > /kaniko/.docker/config.json
   script:
     - /kaniko/executor
-        --overwrite
         --cache=true
         --cache-copy-layers=true
         --cache-run-layers=true
