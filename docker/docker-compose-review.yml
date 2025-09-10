@@ -23,7 +23,7 @@ services:
   # использовать подготовленный образ БД
   mariadb:
     container_name: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_mariadb
-    image: ${SELECTEL_REGISTRY}/${SELECTEL_REGISTRY_ID}/${CI_PROJECT_PATH}/${CI_COMMIT_REF_SLUG}-mariadb:${CI_COMMIT_SHORT_SHA}
+    image: ${IMAGE_TAG_MARIADB}
     build:
       context: ../
       dockerfile: docker/Dockerfile
@@ -44,7 +44,7 @@ services:
 
   redis:
     container_name: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_redis
-    image: ${SELECTEL_REGISTRY}/${SELECTEL_REGISTRY_ID}/${CI_PROJECT_PATH}/${CI_COMMIT_REF_SLUG}-redis:${CI_COMMIT_SHORT_SHA}
+    image: ${IMAGE_TAG_REDIS}
     build:
       context: ../
       dockerfile: docker/Dockerfile
@@ -57,7 +57,7 @@ services:
 
   app:
     container_name: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_app
-    image: ${SELECTEL_REGISTRY}/${SELECTEL_REGISTRY_ID}/${CI_PROJECT_PATH}/${CI_COMMIT_REF_SLUG}-app:${CI_COMMIT_SHORT_SHA}
+    image: ${IMAGE_TAG_APP}
     <<: *app-tpl
     build:
       context: ../
@@ -104,7 +104,7 @@ services:
 
   nginx:
     container_name: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_nginx
-    image: ${SELECTEL_REGISTRY}/${SELECTEL_REGISTRY_ID}/${CI_PROJECT_PATH}/${CI_COMMIT_REF_SLUG}-nginx:${CI_COMMIT_SHORT_SHA}
+    image: ${IMAGE_TAG_NGINX}
     build:
       context: ../
       dockerfile: docker/Dockerfile

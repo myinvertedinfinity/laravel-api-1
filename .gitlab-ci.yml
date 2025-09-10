@@ -1,5 +1,5 @@
 include:
-  - local: "/.gitlab-ci/.templates/.build.yaml"
+#  - local: "/.gitlab-ci/.templates/.build.yaml"
   - local: "/.gitlab-ci/.templates/.deploy.yaml"
   - local: "/.gitlab-ci/.templates/.condition.yaml"
 
@@ -13,6 +13,10 @@ variables:
   PROJECT_PREFIX: laravel1
   PROJECT_PREFIX_DOCKER: laravel1
   REVIEW_HOST: laravel1.ak.orog.ru
+  IMAGE_TAG_APP: ${SELECTEL_REGISTRY}/${SELECTEL_REGISTRY_ID}/${CI_PROJECT_PATH}/${CI_COMMIT_REF_SLUG}-app:${CI_COMMIT_SHORT_SHA}
+  IMAGE_TAG_NGINX: ${SELECTEL_REGISTRY}/${SELECTEL_REGISTRY_ID}/${CI_PROJECT_PATH}/${CI_COMMIT_REF_SLUG}-nginx:${CI_COMMIT_SHORT_SHA}
+  IMAGE_TAG_MARIADB: ${SELECTEL_REGISTRY}/${SELECTEL_REGISTRY_ID}/${CI_PROJECT_PATH}/${CI_COMMIT_REF_SLUG}-mariadb:${CI_COMMIT_SHORT_SHA}
+  IMAGE_TAG_REDIS: ${SELECTEL_REGISTRY}/${SELECTEL_REGISTRY_ID}/${CI_PROJECT_PATH}/${CI_COMMIT_REF_SLUG}-redis:${CI_COMMIT_SHORT_SHA}
   #IMAGE_TAG: ${SELECTEL_REGISTRY}/${SELECTEL_REGISTRY_ID}/${CI_PROJECT_PATH}/${CI_COMMIT_REF_SLUG}-${SERVICE}:${CI_COMMIT_SHORT_SHA}
   CACHE_TAG: ${SELECTEL_REGISTRY}/${SELECTEL_REGISTRY_ID}/${CI_PROJECT_PATH}/cache
   APP_HOST: ${CI_COMMIT_REF_SLUG}.${REVIEW_HOST}
@@ -29,14 +33,50 @@ build:
 
     - echo "{\"auths\":{\"${SELECTEL_REGISTRY}\":{\"auth\":\"$(echo -n "${SELECTEL_REGISTRY_USER}:${SELECTEL_REGISTRY_KEY}" | base64 | tr -d '\n' )\"}}}" > /kaniko/.docker/config.json
   script:
-    - SERVICES="app nginx mariadb redis"
+    - /kaniko/executor \
+      --cache=false \
+      --cache-copy-layers=true \
+      --cache-run-layers=true \
+      --cache-repo="${CACHE_TAG}" \
+      --ignore-path /workspace \
+      --context "${CI_PROJECT_DIR}" \
+      --dockerfile "docker/Dockerfile" \
+      --target "app" \
+      --destination "${IMAGE_TAG_APP}"
 
-      for SERVICE in $SERVICES; do
-        IMAGE_TAG=${SELECTEL_REGISTRY}/${SELECTEL_REGISTRY_ID}/${CI_PROJECT_PATH}/${CI_COMMIT_REF_SLUG}-${SERVICE}:${CI_COMMIT_SHORT_SHA}
+    - /kaniko/executor \
+      --cache=false \
+      --cache-copy-layers=true \
+      --cache-run-layers=true \
+      --cache-repo="${CACHE_TAG}" \
+      --ignore-path /workspace \
+      --context "${CI_PROJECT_DIR}" \
+      --dockerfile "docker/Dockerfile" \
+      --target "nginx" \
+      --destination "${IMAGE_TAG_NGINX}"
 
-        /kaniko/executor --context="${CI_PROJECT_DIR}"  --dockerfile="docker/Dockerfile" --target="${SERVICE}"  --destination="${IMAGE_TAG}"
+    - /kaniko/executor \
+      --cache=false \
+      --cache-copy-layers=true \
+      --cache-run-layers=true \
+      --cache-repo="${CACHE_TAG}" \
+      --ignore-path /workspace \
+      --context "${CI_PROJECT_DIR}" \
+      --dockerfile "docker/Dockerfile" \
+      --target "mariadb" \
+      --destination "${IMAGE_TAG_MARIADB}"
 
-      done
+    - /kaniko/executor \
+      --cache=false \
+      --cache-copy-layers=true \
+      --cache-run-layers=true \
+      --cache-repo="${CACHE_TAG}" \
+      --ignore-path /workspace \
+      --context "${CI_PROJECT_DIR}" \
+      --dockerfile "docker/Dockerfile" \
+      --target "redis" \
+      --destination "${IMAGE_TAG_REDIS}"
+
   extends:
     - .condition-rule-branch-review-auto
   stage: build
