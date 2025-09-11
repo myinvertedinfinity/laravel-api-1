@@ -1,6 +1,6 @@
 include:
 #  - local: "/.gitlab-ci/.templates/.build.yaml"
-  - local: "/.gitlab-ci/.templates/.deploy.yaml"
+#  - local: "/.gitlab-ci/.templates/.deploy.yaml"
   - local: "/.gitlab-ci/.templates/.condition.yaml"
 
 stages:
@@ -85,10 +85,24 @@ build:
 
 # Развертывание (зависит от всех сборок)
 deploy:
-  extends:
-    - .deploy-template
-    - .condition-rule-branch-review-auto
   stage: deploy
+  services:
+    - docker:dind
+  before_script:
+    - mkdir -p ~/.docker
+    - echo "{\"auths\":{\"${SELECTEL_REGISTRY}\":{\"auth\":\"$(echo -n "${SELECTEL_REGISTRY_USER}:${SELECTEL_REGISTRY_KEY}" | base64 | tr -d '\n' )\"}}}" > ~/.docker/config.json
+    - rsync -rltv ./storage /var/www/tmp-new/${PROJECT_PREFIX}/${CI_COMMIT_REF_SLUG}/
+    - chmod 775 /var/www/tmp-new/${PROJECT_PREFIX}/${CI_COMMIT_REF_SLUG}/storage
+  environment:
+    name: review/${CI_COMMIT_REF_SLUG}
+    url: https://${CI_COMMIT_REF_SLUG}.${REVIEW_HOST}
+  script:
+    - echo "Stop Docker Compose..."
+    - docker compose -f ./docker/docker-compose-review.yml --project-name ${PROJECT_PREFIX_DOCKER}_${CI_COMMIT_REF_SLUG} stop
+    - echo "Запуск Docker Compose..."
+    - docker compose -f ./docker/docker-compose-review.yml --project-name ${PROJECT_PREFIX_DOCKER}_${CI_COMMIT_REF_SLUG} up -d
+  extends:
+    - .condition-rule-branch-review-auto
   needs:
     - job: build
   tags:
