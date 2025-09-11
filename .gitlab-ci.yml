@@ -111,7 +111,7 @@ deploy:
 # Миграции (после composer_install)
 migrate:
   stage: post_deploy
-  image: "${IMAGE_TAG}"
+  image: "${IMAGE_TAG_APP}"
   needs: ["deploy"]
   script:
     - echo "Запуск миграций..."
