@@ -33,7 +33,7 @@ build:
 #    - rm -rf /kaniko/0/usr/local/bin/phar.phar
     - echo "{\"auths\":{\"${SELECTEL_REGISTRY}\":{\"auth\":\"$(echo -n "${SELECTEL_REGISTRY_USER}:${SELECTEL_REGISTRY_KEY}" | base64 | tr -d '\n' )\"}}}" > /kaniko/.docker/config.json
   script:
-    - echo "xxx: ${SERVICE}"
+    - echo xxx "${SERVICE}"
 
   extends:
     - .condition-rule-branch-review-auto
