@@ -24,10 +24,6 @@ services:
   mariadb:
     container_name: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_mariadb
     image: ${IMAGE_TAG_MARIADB}
-    build:
-      context: ../
-      dockerfile: docker/Dockerfile
-      target: mariadb
     restart: on-failure
     environment:
       - TASK_SLOT=1
@@ -45,10 +41,7 @@ services:
   redis:
     container_name: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_redis
     image: ${IMAGE_TAG_REDIS}
-    build:
-      context: ../
-      dockerfile: docker/Dockerfile
-      target: redis
+
     restart: on-failure
     networks:
       - internal
@@ -60,8 +53,6 @@ services:
     image: ${IMAGE_TAG_APP}
     <<: *app-tpl
     build:
-      context: ../
-      dockerfile: docker/Dockerfile
       target: app
       args:
         - ENV=review
@@ -106,9 +97,6 @@ services:
     container_name: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_nginx
     image: ${IMAGE_TAG_NGINX}
     build:
-      context: ../
-      dockerfile: docker/Dockerfile
-      target: nginx
       args:
         - PROJECT_PREFIX=${PROJECT_PREFIX}
         - CI_COMMIT_REF_SLUG=${CI_COMMIT_REF_SLUG}

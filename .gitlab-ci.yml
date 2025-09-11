@@ -30,7 +30,7 @@ build:
     entrypoint: [ "" ]
   before_script:
     - mkdir -p /kaniko/.docker
-#    - rm -rf /kaniko/0/usr/local/bin/phar.phar
+    - rm -rf /kaniko/0/usr/local/bin/phar.phar
     - echo "{\"auths\":{\"${SELECTEL_REGISTRY}\":{\"auth\":\"$(echo -n "${SELECTEL_REGISTRY_USER}:${SELECTEL_REGISTRY_KEY}" | base64 | tr -d '\n' )\"}}}" > /kaniko/.docker/config.json
   script:
     - /kaniko/executor
@@ -40,10 +40,39 @@ build:
         --cache-repo="${CACHE_TAG}"
         --ignore-path /workspace
         --context "${CI_PROJECT_DIR}"
-        --dockerfile "docker/Dockerfile"
-        --target "${SERVICE}"
-        --destination "${SELECTEL_REGISTRY}/${SELECTEL_REGISTRY_ID}/${CI_PROJECT_PATH}/${CI_COMMIT_REF_SLUG}-${SERVICE}:${CI_COMMIT_SHORT_SHA}"
-    - echo xxx "${SERVICE}"
+        --dockerfile "docker/php-fpm/Dockerfile"
+        --target "app"
+        --destination "${IMAGE_TAG_APP}"
+
+    - /kaniko/executor
+        --cache=true
+        --cache-copy-layers=true
+        --cache-run-layers=true
+        --cache-repo="${CACHE_TAG}"
+        --ignore-path /workspace
+        --context "${CI_PROJECT_DIR}"
+        --dockerfile "docker/nginx/Dockerfile"
+        --destination "${IMAGE_TAG_NGINX}"
+
+    - /kaniko/executor
+        --cache=true
+        --cache-copy-layers=true
+        --cache-run-layers=true
+        --cache-repo="${CACHE_TAG}"
+        --ignore-path /workspace
+        --context "${CI_PROJECT_DIR}"
+        --dockerfile "docker/mariadb/Dockerfile"
+        --destination "${IMAGE_TAG_MARIADB}"
+
+    - /kaniko/executor
+        --cache=true
+        --cache-copy-layers=true
+        --cache-run-layers=true
+        --cache-repo="${CACHE_TAG}"
+        --ignore-path /workspace
+        --context "${CI_PROJECT_DIR}"
+        --dockerfile "docker/redis/Dockerfile"
+        --destination "${IMAGE_TAG_REDIS}"
 
   extends:
     - .condition-rule-branch-review-auto
