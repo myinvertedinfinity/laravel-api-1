@@ -1,4 +1,4 @@
-FROM nginx:alpine
+FROM cr.selcloud.ru/gitlab-adnm-registry/nginx:1.27-alpine
 
 # Copy custom Nginx configuration
 # -----------------------------------------------------------
