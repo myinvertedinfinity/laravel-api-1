@@ -96,12 +96,9 @@ services:
   nginx:
     container_name: ${PROJECT_PREFIX}_${CI_COMMIT_REF_SLUG}_nginx
     image: ${IMAGE_TAG_NGINX}
-    build:
-      args:
-        - PROJECT_PREFIX=${PROJECT_PREFIX}
-        - CI_COMMIT_REF_SLUG=${CI_COMMIT_REF_SLUG}
-        - IMAGE_TAG=${IMAGE_TAG}
     restart: on-failure
+    build:
+      target: nginx
     environment:
       - APP_URL=https://${CI_COMMIT_REF_SLUG}.${REVIEW_HOST}
     volumes: *vols

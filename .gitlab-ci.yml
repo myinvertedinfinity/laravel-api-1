@@ -40,7 +40,7 @@ build:
         --cache-repo="${CACHE_TAG}"
         --ignore-path /workspace
         --context "${CI_PROJECT_DIR}"
-        --dockerfile "docker/php-fpm/Dockerfile"
+        --dockerfile "docker/Dockerfile"
         --target "app"
         --destination "${IMAGE_TAG_APP}"
 
@@ -51,7 +51,8 @@ build:
         --cache-repo="${CACHE_TAG}"
         --ignore-path /workspace
         --context "${CI_PROJECT_DIR}"
-        --dockerfile "docker/nginx/Dockerfile"
+        --dockerfile "docker/Dockerfile"
+        --target "nginx"
         --destination "${IMAGE_TAG_NGINX}"
 
     - /kaniko/executor
