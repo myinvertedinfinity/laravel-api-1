@@ -40,7 +40,7 @@ build:
         --cache-repo="${CACHE_TAG}"
         --ignore-path /workspace
         --context "${CI_PROJECT_DIR}"
-        --dockerfile "docker/${SERVICE}/Dockerfile"
+        --dockerfile "docker/Dockerfile"
         --target "${SERVICE}"
         --destination "${SELECTEL_REGISTRY}/${SELECTEL_REGISTRY_ID}/${CI_PROJECT_PATH}/${CI_COMMIT_REF_SLUG}-${SERVICE}:${CI_COMMIT_SHORT_SHA}"
 
